@@ -27,7 +27,7 @@ jobs:
           echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
       - name: Export Android APK with Godot
-        uses: abarichello/godot-ci@4.4.1
+        uses: abarichello/godot-ci@v4.1.1
         with:
           godot-version: 4.4.1
           export-templates: true
