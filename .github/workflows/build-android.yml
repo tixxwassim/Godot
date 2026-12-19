@@ -1,0 +1,47 @@
+name: Build Last Stop Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LastStop.zip'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Godot project
+        run: |
+          mkdir -p project
+          unzip -q LastStop.zip -d project
+          PROJECT_FILE=$(find project -name project.godot -type f -print -quit)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: ZIP does not contain project.godot"
+            find project -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
+
+      - name: Export Android APK with Godot
+        uses: barichello/godot-ci@4.4.1
+        with:
+          godot-version: 4.4.1
+          export-templates: true
+          android-sdk: true
+          cache: true
+          project-path: ${{ env.PROJECT_DIR }}
+          export-name: LastStop.apk
+          preset: Android
+          export-type: debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LastStop-Android-APK
+          path: '**/LastStop.apk'
+          if-no-files-found: error
+          retention-days: 14
